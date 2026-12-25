@@ -1,0 +1,434 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TranscriptFeed — YouTube Transcript API",
+    "version": "0.1.0-prelaunch",
+    "summary": "Planned REST contract for YouTube transcripts, timestamps, STT fallback, and public video metadata.",
+    "description": "Phase 0 pre-launch specification for TranscriptFeed. Endpoints become active in Phase 1 once API key provisioning opens.",
+    "contact": {
+      "name": "TranscriptFeed Support",
+      "url": "https://transcriptfeed.com/about/",
+      "email": "support@transcriptfeed.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.transcriptfeed.com",
+      "description": "Planned Phase 1 production API origin"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/youtube/transcript": {
+      "get": {
+        "operationId": "getYouTubeTranscript",
+        "summary": "Fetch a YouTube video transcript in JSON, Markdown, or SRT",
+        "description": "Returns timestamped caption cues for a public YouTube video. Set stt_fallback=true to opt into speech-to-text transcription when no native or auto-generated caption track exists.",
+        "parameters": [
+          {
+            "name": "video",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "YouTube video ID or canonical watch URL"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "en"
+            },
+            "description": "Preferred ISO-639-1 caption language"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "markdown",
+                "srt"
+              ],
+              "default": "json"
+            }
+          },
+          {
+            "name": "stt_fallback",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Opt into AI audio transcription ($0.01/min) when captions are missing"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transcript retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptResponse"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/x-subrip": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "description": "Video unavailable or captions missing with stt_fallback=false (0 credits charged)"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/v1/youtube/transcripts/batch": {
+      "post": {
+        "operationId": "batchYouTubeTranscripts",
+        "summary": "Retrieve transcripts for up to 100 public video IDs",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "video_ids"
+                ],
+                "properties": {
+                  "video_ids": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "lang": {
+                    "type": "string",
+                    "default": "en"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "json",
+                      "markdown",
+                      "srt"
+                    ],
+                    "default": "json"
+                  },
+                  "stt_fallback": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch result array with per-video status and credit usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TranscriptResponse"
+                      }
+                    },
+                    "credits_charged": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/youtube/video": {
+      "get": {
+        "operationId": "getYouTubeVideo",
+        "summary": "Fetch structured public video metadata",
+        "parameters": [
+          {
+            "name": "video",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public video metadata payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoMetadata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/youtube/channel/videos": {
+      "get": {
+        "operationId": "listChannelVideos",
+        "summary": "List paginated public uploads for a YouTube channel",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Channel ID or @handle"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated channel upload list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/youtube/search": {
+      "get": {
+        "operationId": "searchYouTubeVideos",
+        "summary": "Search public YouTube videos by keyword",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results with pagination cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Supply your TRANSCRIPTFEED_API_KEY secret token in the Authorization header."
+      }
+    },
+    "schemas": {
+      "TranscriptCue": {
+        "type": "object",
+        "required": [
+          "start",
+          "duration",
+          "text"
+        ],
+        "properties": {
+          "start": {
+            "type": "number",
+            "description": "Cue start offset in seconds"
+          },
+          "duration": {
+            "type": "number",
+            "description": "Cue length in seconds"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "TranscriptResponse": {
+        "type": "object",
+        "required": [
+          "video_id",
+          "language",
+          "transcript_source",
+          "segments"
+        ],
+        "properties": {
+          "video_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "transcript_source": {
+            "type": "string",
+            "enum": [
+              "native_caption",
+              "auto_caption",
+              "stt_fallback"
+            ]
+          },
+          "duration_seconds": {
+            "type": "integer"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "markdown",
+              "srt"
+            ]
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranscriptCue"
+            }
+          }
+        }
+      },
+      "VideoMetadata": {
+        "type": "object",
+        "required": [
+          "video_id",
+          "title",
+          "channel_id",
+          "duration_seconds"
+        ],
+        "properties": {
+          "video_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "channel_id": {
+            "type": "string"
+          },
+          "channel_title": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "duration_seconds": {
+            "type": "integer"
+          },
+          "view_count": {
+            "type": "integer"
+          },
+          "available_languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "start_seconds": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

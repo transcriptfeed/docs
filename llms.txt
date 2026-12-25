@@ -1,0 +1,42 @@
+# TranscriptFeed — YouTube Transcript API
+
+> Independent pre-launch REST and Streamable HTTP MCP API returning structured YouTube transcripts, playback timestamps, opt-in AI speech-to-text fallback, and public video metadata in JSON, Markdown, or SRT.
+
+- Canonical Origin: https://transcriptfeed.com/
+- Status: Phase 0 · Pre-Launch Spec
+- Planned Env Key: TRANSCRIPTFEED_API_KEY
+- OpenAPI 3.1 Spec: https://transcriptfeed.com/openapi.json
+- RFC 9727 API Catalog: https://transcriptfeed.com/.well-known/api-catalog
+- MCP Server Card: https://transcriptfeed.com/.well-known/mcp/server-card.json
+- GitHub: https://github.com/transcriptfeed
+- Contact: support@transcriptfeed.com
+- Independence: TranscriptFeed is an independent API project unaffiliated with Google LLC or YouTube.
+
+## Key Pages
+
+- [YouTube Transcript API for timestamps, captions & video data](https://transcriptfeed.com/): YouTube Transcript API returning JSON, Markdown, and SRT captions with timestamps, opt-in STT fallback, and video metadata. Free quota tool inside.
+- [YouTube Transcript API & Data API v3 Quota Calculator](https://transcriptfeed.com/tools/quota-calculator/): Free YouTube Data API v3 quota unit calculator (10,000 daily cap, search.list 100 units) plus client-side SRT/VTT formatter and token estimator.
+- [YouTube Transcript API Documentation & REST Contract](https://transcriptfeed.com/docs/): Planned REST contract for the YouTube Transcript API: cURL, TypeScript, and Python snippets, Bearer auth, error billing rules, and OpenAPI 3.1 JSON.
+- [YouTube Transcript API MCP Server Setup](https://transcriptfeed.com/mcp/): Connect AI agents to the planned TranscriptFeed Streamable HTTP YouTube Transcript API MCP server with Claude Code, Cursor, Codex, and n8n config snippets.
+- [YouTube Transcript API Pricing (Pre-Launch Plan)](https://transcriptfeed.com/pricing/): Pre-launch YouTube Transcript API pricing: non-expiring PAYG credit packs ($0.99–$1.50/1K), opt-in $0.01/min STT fallback, and $0 on HTTP errors.
+- [YouTube Transcript API Built for Reliable Pipelines](https://transcriptfeed.com/about/): Engineering mission, public video metadata principles, independence statement, and contact details for TranscriptFeed.
+- [YouTube Transcript API Comparison: TranscriptFeed vs Supadata](https://transcriptfeed.com/vs/supadata/): Compare TranscriptFeed and Supadata on YouTube Transcript API credit expiry, STT fallback pricing, output formats, and MCP access (Dec 2026).
+- [YouTube Transcript API Comparison: TranscriptFeed vs YouTube Data API v3](https://transcriptfeed.com/vs/youtube-data-api/): Compare TranscriptFeed and YouTube Data API v3 across 10,000 daily quota units, search.list caps, and captions.download 403 ownership rules.
+- [YouTube Transcript API Comparison: TranscriptFeed vs TranscriptAPI](https://transcriptfeed.com/vs/transcriptapi/): Compare TranscriptFeed and TranscriptAPI on YouTube Transcript API starter credits, billing model, STT fallback, and output formats (Dec 2026).
+- [YouTube Transcript API Guide: Transcripts & Timestamps for RAG](https://transcriptfeed.com/guides/youtube-transcripts-for-rag/): Guide to normalizing YouTube transcripts, preserving timestamps, overlapping 512-token chunks, and handling captionless videos in RAG pipelines.
+
+## Planned Credit Packs (Non-Expiring PAYG)
+
+- Starter Pack: $10 for 6,667 credits ($1.50 / 1K credits)
+- Growth Pack: $50 for 40,000 credits ($1.25 / 1K credits)
+- Scale Pack: $250 for 252,525 credits ($0.99 / 1K credits)
+- Native/Auto Caption Transcript: 1 credit / video (0 credits on 4xx/5xx or missing captions)
+- Opt-In STT Fallback (stt_fallback=true): $0.01 / video minute
+
+## Discovery
+
+- Full Markdown Reference: https://transcriptfeed.com/llms-full.txt
+- Sitemap: https://transcriptfeed.com/sitemap.xml
+- OpenAPI 3.1: https://transcriptfeed.com/openapi.json
+- API Catalog (RFC 9727): https://transcriptfeed.com/.well-known/api-catalog
+- MCP Server Card: https://transcriptfeed.com/.well-known/mcp/server-card.json

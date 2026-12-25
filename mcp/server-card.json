@@ -1,0 +1,48 @@
+{
+  "status": "pre-launch",
+  "serverInfo": {
+    "name": "transcriptfeed",
+    "title": "TranscriptFeed YouTube Transcript API",
+    "version": "0.1.0-prelaunch",
+    "homepage": "https://transcriptfeed.com/",
+    "documentation": "https://transcriptfeed.com/mcp/"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": false,
+    "prompts": false
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://transcriptfeed.com/mcp"
+  },
+  "authentication": {
+    "type": "bearer",
+    "header": "Authorization",
+    "envVar": "TRANSCRIPTFEED_API_KEY"
+  },
+  "tools": [
+    {
+      "name": "youtube_get_transcript",
+      "description": "Retrieve timestamped JSON, Markdown, or SRT transcript for a public video"
+    },
+    {
+      "name": "youtube_batch_transcripts",
+      "description": "Retrieve transcripts for up to 100 public video IDs in one batch"
+    },
+    {
+      "name": "youtube_get_video",
+      "description": "Fetch structured public video metadata, chapters, duration, and available caption languages"
+    },
+    {
+      "name": "youtube_list_channel_videos",
+      "description": "List paginated public uploads for a YouTube channel or handle"
+    },
+    {
+      "name": "youtube_search_videos",
+      "description": "Search public YouTube videos by keyword with cursor pagination"
+    }
+  ]
+}
