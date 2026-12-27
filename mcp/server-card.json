@@ -1,11 +1,11 @@
 {
-  "status": "pre-launch",
+  "status": "active",
   "serverInfo": {
     "name": "transcriptfeed",
     "title": "TranscriptFeed YouTube Transcript API",
-    "version": "0.1.0-prelaunch",
+    "version": "1.0.0",
     "homepage": "https://transcriptfeed.com/",
-    "documentation": "https://transcriptfeed.com/mcp/"
+    "documentation": "https://transcriptfeed.com/mcp-guide"
   },
   "capabilities": {
     "tools": {
@@ -21,28 +21,45 @@
   "authentication": {
     "type": "bearer",
     "header": "Authorization",
+    "alternativeHeader": "X-API-Key",
     "envVar": "TRANSCRIPTFEED_API_KEY"
   },
   "tools": [
     {
+      "name": "youtube_get_account",
+      "description": "Inspect credit balance, active rate tier, QPS/concurrency limits, and STT availability (0 credits)."
+    },
+    {
       "name": "youtube_get_transcript",
-      "description": "Retrieve timestamped JSON, Markdown, or SRT transcript for a public video"
+      "description": "Retrieve YouTube transcripts in JSON, Markdown, SRT, or text with language fallbacks (auto/CSV), noise stripping, and optional RAG chunks."
     },
     {
       "name": "youtube_batch_transcripts",
-      "description": "Retrieve transcripts for up to 100 public video IDs in one batch"
+      "description": "Retrieve transcripts (with optional noise stripping and RAG chunks) for up to 100 public YouTube videos (10 max on Trial) from video_ids, a playlist, or a channel tab."
     },
     {
       "name": "youtube_get_video",
-      "description": "Fetch structured public video metadata, chapters, duration, and available caption languages"
+      "description": "Fetch structured public video metadata, best-effort description-derived chapters, duration, and available caption languages."
+    },
+    {
+      "name": "youtube_get_channel_latest",
+      "description": "Fetch the latest 15 public uploads for a YouTube channel via Atom RSS with Shorts detection at 0 credits."
     },
     {
       "name": "youtube_list_channel_videos",
-      "description": "List paginated public uploads for a YouTube channel or handle"
+      "description": "List paginated public uploads across videos, shorts, or streams tabs sorted by latest, popular, or oldest."
+    },
+    {
+      "name": "youtube_get_playlist",
+      "description": "Fetch paginated public videos from a YouTube playlist ID or URL."
     },
     {
       "name": "youtube_search_videos",
-      "description": "Search public YouTube videos by keyword with cursor pagination"
+      "description": "Search public YouTube videos and Shorts by keyword with sort, upload_date, duration, and type filters."
+    },
+    {
+      "name": "youtube_get_comments",
+      "description": "Fetch paginated top-level public comments for a YouTube video sorted by top or newest (0 credits when comments are disabled)."
     }
   ]
 }

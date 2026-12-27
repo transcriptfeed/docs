@@ -1,42 +1,90 @@
 # TranscriptFeed — YouTube Transcript API
 
-> Independent pre-launch REST and Streamable HTTP MCP API returning structured YouTube transcripts, playback timestamps, opt-in AI speech-to-text fallback, and public video metadata in JSON, Markdown, or SRT.
+> Independent REST and Streamable HTTP MCP API returning structured YouTube transcripts, playback timestamps, opt-in AI speech-to-text fallback, and public channel/playlist/search discovery in JSON, Markdown, SRT, or plain text.
 
 - Canonical Origin: https://transcriptfeed.com/
-- Status: Phase 0 · Pre-Launch Spec
-- Planned Env Key: TRANSCRIPTFEED_API_KEY
+- Environment Key: TRANSCRIPTFEED_API_KEY (tf_ prefix)
+- Auth Headers: Authorization: Bearer <key> or X-API-Key: <key>
+- MCP Endpoint: https://transcriptfeed.com/mcp (Streamable HTTP, JSON-RPC 2.0, protocolVersion 2025-03-26)
+- MCP Integration Guide: https://transcriptfeed.com/mcp-guide
 - OpenAPI 3.1 Spec: https://transcriptfeed.com/openapi.json
-- RFC 9727 API Catalog: https://transcriptfeed.com/.well-known/api-catalog
+- API Catalog (RFC 9727): https://transcriptfeed.com/.well-known/api-catalog
 - MCP Server Card: https://transcriptfeed.com/.well-known/mcp/server-card.json
-- GitHub: https://github.com/transcriptfeed
+- Extended Agent Reference: https://transcriptfeed.com/llms-full.txt
+- Sitemap: https://transcriptfeed.com/sitemap.xml
+- Live Status API: https://transcriptfeed.com/api/status
 - Contact: support@transcriptfeed.com
 - Independence: TranscriptFeed is an independent API project unaffiliated with Google LLC or YouTube.
 
-## Key Pages
+## REST Endpoints
 
-- [YouTube Transcript API for timestamps, captions & video data](https://transcriptfeed.com/): YouTube Transcript API returning JSON, Markdown, and SRT captions with timestamps, opt-in STT fallback, and video metadata. Free quota tool inside.
-- [YouTube Transcript API & Data API v3 Quota Calculator](https://transcriptfeed.com/tools/quota-calculator/): Free YouTube Data API v3 quota unit calculator (10,000 daily cap, search.list 100 units) plus client-side SRT/VTT formatter and token estimator.
-- [YouTube Transcript API Documentation & REST Contract](https://transcriptfeed.com/docs/): Planned REST contract for the YouTube Transcript API: cURL, TypeScript, and Python snippets, Bearer auth, error billing rules, and OpenAPI 3.1 JSON.
-- [YouTube Transcript API MCP Server Setup](https://transcriptfeed.com/mcp/): Connect AI agents to the planned TranscriptFeed Streamable HTTP YouTube Transcript API MCP server with Claude Code, Cursor, Codex, and n8n config snippets.
-- [YouTube Transcript API Pricing (Pre-Launch Plan)](https://transcriptfeed.com/pricing/): Pre-launch YouTube Transcript API pricing: non-expiring PAYG credit packs ($0.99–$1.50/1K), opt-in $0.01/min STT fallback, and $0 on HTTP errors.
-- [YouTube Transcript API Built for Reliable Pipelines](https://transcriptfeed.com/about/): Engineering mission, public video metadata principles, independence statement, and contact details for TranscriptFeed.
-- [YouTube Transcript API Comparison: TranscriptFeed vs Supadata](https://transcriptfeed.com/vs/supadata/): Compare TranscriptFeed and Supadata on YouTube Transcript API credit expiry, STT fallback pricing, output formats, and MCP access (Dec 2026).
-- [YouTube Transcript API Comparison: TranscriptFeed vs YouTube Data API v3](https://transcriptfeed.com/vs/youtube-data-api/): Compare TranscriptFeed and YouTube Data API v3 across 10,000 daily quota units, search.list caps, and captions.download 403 ownership rules.
-- [YouTube Transcript API Comparison: TranscriptFeed vs TranscriptAPI](https://transcriptfeed.com/vs/transcriptapi/): Compare TranscriptFeed and TranscriptAPI on YouTube Transcript API starter credits, billing model, STT fallback, and output formats (Dec 2026).
-- [YouTube Transcript API Guide: Transcripts & Timestamps for RAG](https://transcriptfeed.com/guides/youtube-transcripts-for-rag/): Guide to normalizing YouTube transcripts, preserving timestamps, overlapping 512-token chunks, and handling captionless videos in RAG pipelines.
+- GET https://transcriptfeed.com/v1/account — Credit balance, rate limits, tier, and STT availability (0 credits)
+- GET https://transcriptfeed.com/v1/youtube/transcript — Captions or RAG chunks in JSON, Markdown, SRT, or text (video, lang, format, strip_noise, include_timestamps, chunk_tokens, overlap_tokens, include_segments, stt_fallback, fresh)
+- POST https://transcriptfeed.com/v1/youtube/transcripts/batch — Batch up to 100 public videos (10 max on Trial, 1 worker) from video_ids, playlist, or channel (tab/sort/limit, optional max_stt_credits > 0; 0 cr discovery, 64 KiB body limit)
+- GET https://transcriptfeed.com/v1/youtube/video — Public video metadata, best-effort description-derived chapters, duration, and caption languages
+- GET https://transcriptfeed.com/v1/youtube/channel/latest — Latest 15 channel uploads via Atom RSS with Shorts detection (channel, include_shorts, fresh; 0 credits, rate-limited)
+- GET https://transcriptfeed.com/v1/youtube/channel/videos — Paginated channel uploads across videos/shorts/streams sorted by latest/popular/oldest
+- GET https://transcriptfeed.com/v1/youtube/playlist — Paginated playlist items
+- GET https://transcriptfeed.com/v1/youtube/search — Keyword video and Shorts search with sort (relevance/views), upload_date, duration, and type filters
+- GET https://transcriptfeed.com/v1/youtube/comments — Paginated top-level public video comments sorted by top or newest (video, sort, cursor, limit, fresh; 0 credits when comments are disabled)
 
-## Planned Credit Packs (Non-Expiring PAYG)
+## Channel Monitors & Webhooks (Beta · REST & Console)
 
-- Starter Pack: $10 for 6,667 credits ($1.50 / 1K credits)
-- Growth Pack: $50 for 40,000 credits ($1.25 / 1K credits)
-- Scale Pack: $250 for 252,525 credits ($0.99 / 1K credits)
-- Native/Auto Caption Transcript: 1 credit / video (0 credits on 4xx/5xx or missing captions)
-- Opt-In STT Fallback (stt_fallback=true): $0.01 / video minute
+- GET / POST https://transcriptfeed.com/v1/monitors — List monitors/tier limits or create a monitor (returns one-time whsec_tf_ secret)
+- GET / PATCH / DELETE https://transcriptfeed.com/v1/monitors/{monitorId} — Inspect, update settings/webhook_url, or delete a monitor
+- POST https://transcriptfeed.com/v1/monitors/{monitorId}/test — Send signed monitor.test webhook (5/10m, 20/24h per account)
+- GET https://transcriptfeed.com/v1/monitors/{monitorId}/deliveries — Cursor-paginated webhook delivery history
+- POST https://transcriptfeed.com/v1/monitors/{monitorId}/rotate-secret — Rotate signing secret (one-time reveal)
+- Security & billing: Beta (150 polls/min global admission, 3/min trial); 0.125 cr/poll scheduled RSS polling (including empty polls; direct `/v1/youtube/channel/latest` stays 0 cr); optional paid auto_transcript (1 cr live / 0.5 cr cached, stt_fallback=false, charged on successful extraction even if omitted for >256 KiB webhook limit); HTTPS port-443 public IPv4 destinations only; HMAC-SHA256 X-TranscriptFeed-Signature over `${timestamp}.${deliveryId}.${rawBody}`; 6 retry attempts, 410 Gone auto-pause, 5-failure circuit breaker.
 
-## Discovery
+## MCP Tools (9 Read-Only Tools)
 
-- Full Markdown Reference: https://transcriptfeed.com/llms-full.txt
-- Sitemap: https://transcriptfeed.com/sitemap.xml
-- OpenAPI 3.1: https://transcriptfeed.com/openapi.json
-- API Catalog (RFC 9727): https://transcriptfeed.com/.well-known/api-catalog
-- MCP Server Card: https://transcriptfeed.com/.well-known/mcp/server-card.json
+- youtube_get_account: Inspect credit balance, active rate tier, QPS/concurrency limits, and STT availability (0 credits).
+- youtube_get_transcript: Retrieve YouTube transcripts in JSON, Markdown, SRT, or text with language fallbacks (auto/CSV), noise stripping, and optional RAG chunks.
+- youtube_batch_transcripts: Retrieve transcripts (with optional noise stripping and RAG chunks) for up to 100 public YouTube videos (10 max on Trial) from video_ids, a playlist, or a channel tab.
+- youtube_get_video: Fetch structured public video metadata, best-effort description-derived chapters, duration, and available caption languages.
+- youtube_get_channel_latest: Fetch the latest 15 public uploads for a YouTube channel via Atom RSS with Shorts detection at 0 credits.
+- youtube_list_channel_videos: List paginated public uploads across videos, shorts, or streams tabs sorted by latest, popular, or oldest.
+- youtube_get_playlist: Fetch paginated public videos from a YouTube playlist ID or URL.
+- youtube_search_videos: Search public YouTube videos and Shorts by keyword with sort, upload_date, duration, and type filters.
+- youtube_get_comments: Fetch paginated top-level public comments for a YouTube video sorted by top or newest (0 credits when comments are disabled).
+
+## Pricing (Non-Expiring PAYG Packs · 180d Spend or Balance Tier Retention)
+
+- Tier retention: Paid credits never expire; capacity tiers remain active through either 180-day qualifying spend ($10/$35/$110/$450) or holding the tier's remaining paid credit balance (5K/25K/100K/250K cr).
+- Trial: 100 credits (90d expiry, 1 QPS, 2 conc, max 10 IDs/batch, 1 monitor @ 180m, 25 RSS/d, STT disabled)
+- Paid Baseline (<$10 in rolling 180d & <5K balance, prior paid, positive balance): 2 QPS, 3 conc, 2 monitors @ 60m, 50 RSS/d
+- Exhausted / unsettled-debt accounts: 1 QPS, 2 conc, 0 upstream/batch/STT workers, 0 direct RSS/d, monitors paused until topped up or debt cleared
+- Starter Pack: $10 for 5,000 cr ($2.00/1K live, 5 QPS, 6 conc, 5 monitors @ 30m, 100 RSS/d)
+- Growth Pack: $35 for 25,000 cr ($1.40/1K live, 15 QPS, 15 conc, 10 monitors @ 15m, 500 RSS/d)
+- Pro Pack: $110 for 100,000 cr ($1.10/1K live, 25 QPS, 25 conc, 20 monitors @ 10m, 1,000 RSS/d)
+- Scale Pack: $450 for 500,000 cr ($0.90/1K live, 40 QPS, 40 conc, 25 monitors @ 5m, 2,000 RSS/d)
+- Live caption/metadata/page request: 1 credit
+- Cache hit (50% discount): 0.5 credit (confirmed fresh cache hits reserve 0.5 cr upfront)
+- Direct RSS (/v1/youtube/channel/latest, within daily caps) & disabled comments (/v1/youtube/comments): 0 credits
+- Opt-in STT fallback (stt_fallback=true, paid accounts when configured): 6 credits/min prorated/sec (0.1 cr/sec, 10s min, max 2,700s / 45m; batch default 50 cr ≈ 8m 20s unless max_stt_credits is set higher)
+- Scheduled channel monitor poll (/v1/monitors, Beta): 0.125 credit per poll (including empty polls)
+- Confirmed 4xx/5xx errors bill 0 credits (unconfirmed settlement 503 omits credits_charged; retry safely with the same Idempotency-Key); missing captions, batch discovery, and account reads bill 0 credits
+
+## Pages
+
+- Documentation: https://transcriptfeed.com/docs
+- MCP Setup Guide: https://transcriptfeed.com/mcp-guide
+- Pricing: https://transcriptfeed.com/pricing
+- Quota Calculator & Transcript Formatter: https://transcriptfeed.com/tools/quota-calculator
+- RAG Ingestion Guide: https://transcriptfeed.com/guides/youtube-transcripts-for-rag
+- Status: https://transcriptfeed.com/status
+- About: https://transcriptfeed.com/about
+- Privacy Policy: https://transcriptfeed.com/privacy
+- Terms of Service: https://transcriptfeed.com/terms
+- Console: https://transcriptfeed.com/dashboard
+
+## Tools, Guides & Comparisons
+
+- vs Supadata: https://transcriptfeed.com/vs/supadata
+- vs YouTube Data API v3: https://transcriptfeed.com/vs/youtube-data-api
+- vs TranscriptAPI: https://transcriptfeed.com/vs/transcriptapi
+- vs ScrapeCreators: https://transcriptfeed.com/vs/scrapecreators
+- vs TranscriptFetch: https://transcriptfeed.com/vs/transcriptfetch
+- vs Apify: https://transcriptfeed.com/vs/apify
+- GitHub Organization: https://github.com/transcriptfeed
