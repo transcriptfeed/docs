@@ -4,7 +4,7 @@
 
 - Canonical Origin: https://transcriptfeed.com/
 - Environment Key: TRANSCRIPTFEED_API_KEY (tf_ prefix)
-- Auth Headers: Authorization: Bearer <key> or X-API-Key: <key>
+- Auth Headers: `Authorization: Bearer <key>` or `X-API-Key: <key>`
 - MCP Endpoint: https://transcriptfeed.com/mcp (Streamable HTTP, JSON-RPC 2.0, protocolVersion 2025-03-26)
 - MCP Integration Guide: https://transcriptfeed.com/mcp-guide
 - OpenAPI 3.1 Spec: https://transcriptfeed.com/openapi.json
